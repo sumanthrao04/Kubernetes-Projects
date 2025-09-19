@@ -1,0 +1,37 @@
+
+Used 1 reference
+ConfigMaps in Kubernetes are objects used to store non-confidential configuration data as key-value pairs. 
+They allow you to decouple configuration artifacts from container images, making your applications more portable and easier to manage.
+
+Why use ConfigMaps?
+
+Separation of config and code: You can change configuration without rebuilding your container images.
+Centralized management: Store and manage configuration for multiple pods/services in one place.
+Dynamic updates: Update configuration in running pods (if the app supports it).
+Environment-specific configs: Easily switch configs for dev, test, and prod environments.
+
+Typical use cases:
+
+
+Storing application settings, URLs, feature flags, or HTML files (like your example).
+Injecting config files into pods as environment variables or mounted files.
+ConfigMaps are not meant for sensitive data (use Secrets for that).
+
+
+here are some rules and best practices for defining ConfigMaps in Kubernetes:
+
+1. Naming
+The metadata.name must be a valid DNS subdomain name (lowercase, numbers, -, max 253 chars).
+2. Key/Value Pairs
+Keys in the data field must be valid UTF-8 strings.
+Keys should not contain .., /, or start with a dot (.).
+Values can be plain strings or multi-line blocks (using |).
+3. Size Limits
+The total size of a ConfigMap (all keys and values) must not exceed 1MB.
+4. No Sensitive Data
+Do not store passwords, tokens, or secrets in ConfigMaps. Use Secrets for sensitive data.
+5. Immutable Option
+You can make a ConfigMap immutable by adding immutable: true (prevents changes after creation).
+6. Valid YAML/JSON
+The ConfigMap definition must be valid YAML or JSON
+

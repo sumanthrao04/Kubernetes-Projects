@@ -1,0 +1,94 @@
+Deployments in Kubernetes are resources that manage the lifecycle of application pods. They provide declarative updates for pods and replica sets, making it easy to roll out, update, and scale applications.
+
+Why use Deployments?
+
+Automated pod management: Ensures the desired number of pods are running.
+Rolling updates: Safely update your app with zero downtime.
+Rollback: Easily revert to previous versions if something goes wrong.
+Self-healing: Automatically replaces failed or crashed pods.
+Declarative: You specify the desired state, and Kubernetes maintains it.
+
+Summary:
+Deployments make running, updating, and scaling containerized applications reliable and easy in Kubernetes
+
+
+Important rules and best practices for writing a Kubernetes Deployment file:
+
+1. Required Fields
+apiVersion, kind, metadata, and spec are mandatory.
+Under spec, you must define selector and template.
+2. Selector and Labels
+spec.selector.matchLabels must match spec.template.metadata.labels.
+This ensures the Deployment manages the correct pods.
+3. Replicas
+spec.replicas should be a positive integer (default is 1).
+4. Pod Template
+spec.template must include metadata.labels and spec.containers.
+Each container must have a name and image.
+5. Valid YAML
+The file must be valid YAML (proper indentation, no tabs).
+6. Resource Limits (Recommended)
+Set resources.limits and resources.requests for containers.
+7. Rolling Update Strategy (Optional)
+You can specify strategy for update behavior.
+8. No Duplicate Names
+Deployment names must be unique within a namespace.
+
+1.what happens if Selectors matchlabel and template match label mis matches
+If the selector.matchLabels and template.metadata.labels do not match, the Deployment will not manage any pods.
+Kubernetes uses the selector to find pods it should manage. If the labels in the pod template don’t match the selector, the Deployment won’t recognize its own pods, so:
+
+No pods will be created or managed by the Deployment.
+Scaling, rolling updates, and self-healing will not work.
+You may see a warning or error, and the Deployment status will show zero pods.
+Always ensure that selector.matchLabels and template.metadata.labels are identical for proper Deployment behavior.
+
+
+2.How volume mounts works
+Volume mounts in Kubernetes allow you to make data from a volume (like a ConfigMap, Secret, or persistent storage) available inside a container at a specific path.
+
+
+The Deployment defines a volume named web-content that sources its data from a ConfigMap (hello-web-cm).
+In the container spec, volumeMounts tells Kubernetes to mount this volume at /usr/share/nginx/html inside the Nginx container.
+Any files from the ConfigMap (like index.html) will appear at that path inside the container.
+The container can read (and sometimes write, unless readOnly: true) files from this location as if they were part of its local filesystem.
+Summary:
+Volume mounts connect external data sources to specific paths inside containers, making configuration, secrets, or persistent data available to your app.
+
+
+3./usr/share/nginx/html is this standard path or do we change the path
+/usr/share/nginx/html is the default web root directory for the official Nginx image.
+
+If you use the standard Nginx container, this is the recommended path.
+You can change the path if you use a custom Nginx image or configuration, but then you must also update the Nginx config to serve files from your chosen directory.
+
+
+4.What is vlolume in kubernates
+A volume in Kubernetes is a storage resource that is accessible to containers in a pod.
+It allows you to persist and share data between containers, or inject configuration and secrets.
+
+Why use volumes?
+
+Persist data: Store files that should survive container restarts (with persistent volumes).
+Share data: Share files between multiple containers in the same pod.
+Inject config/secrets: Mount ConfigMaps or Secrets as files inside containers.
+Override container files: Replace or add files in a container’s filesystem at runtime.
+Summary:
+Volumes provide flexible, managed storage for containers, making apps more configurable and resilient
+
+
+5.Can I attach multiple vloume to conatainer
+Yes, you can attach multiple volumes to a container in Kubernetes.
+
+Just add more entries under both volumes: (in the pod spec) and volumeMounts: (in the container spec).
+Each volume can be mounted at a different path inside the container.
+
+
+
+6.how volume and volume mounts connected
+Volumes and volumeMounts are connected by their name field.
+
+The volumes section (in the pod spec) defines the storage resources available to the pod.
+The volumeMounts section (in the container spec) tells Kubernetes which volumes to mount into the container and at which path.
+Connection:
+Each volumeMount references a volume by its name. Kubernetes then mounts that volume at the specified mountPath inside the container.

@@ -1,0 +1,12 @@
+apiVersion: v1 # Core/v1 API for Service
+kind: Service # Networking Service abstraction
+metadata:
+  name: hello-web-svc # Service name (we'll use it to access the app)
+spec:
+  type: NodePort # For local clusters; exposes a port on the node
+  selector:
+    app: hello-web # Routes traffic to pods with this label
+  ports:
+    - port: 80 # Service port inside the cluster
+      targetPort: 80 # Container port (Nginx)
+      nodePort: 30080 # Node port (range 30000-32767); customize if needed

@@ -1,0 +1,30 @@
+apiVersion: apps/v1 # Deployment API group
+kind: Deployment # We want Kubernetes to manage pods for us
+metadata:
+  name: hello-web-deploy # Deployment name
+spec:
+  replicas: 1 # Run 1 pod (scale later if you like)
+  selector: # How the Deployment finds its Pods
+    matchLabels:
+      app: hello-web # Must match template.metadata.labels
+  template: # Pod template spec (what each pod looks like)
+    metadata:
+      labels:
+        app: hello-web # Labels attached to the Pod (used by Service)
+    spec:
+      containers:
+        - name: nginx # Container name (arbitrary)
+          image: nginx:1.25-alpine # Lightweight official Nginx image
+          ports:
+            - containerPort: 80 # Nginx listens on port 80 inside the container
+          volumeMounts: # Mount our ConfigMap file into Nginx web root
+            - name: web-content
+              mountPath: /usr/share/nginx/html # Nginx serves static files from here
+              readOnly: true # ConfigMap is read-only
+      volumes: # Volumes available to the Pod
+        - name: web-content
+          configMap:
+            name: hello-web-cm # Reference the ConfigMap created earlier
+            items: # Map specific keys to specific file names
+              - key: index.html
+                path: index.html # Becomes /usr/share/nginx/html/index.html

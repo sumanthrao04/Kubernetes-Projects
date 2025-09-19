@@ -1,0 +1,23 @@
+apiVersion: v1 # Uses core/v1 API
+kind: ConfigMap # We're creating a ConfigMap (key/value config)
+metadata:
+  name: hello-web-cm # Name of the ConfigMap (referenced later)
+data: # Literal key/value pairs start here
+  index.html: | # Key = file name; value (block) = file contents
+    <!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Hello Kubernetes</title>
+        <style>
+          body { font-family: sans-serif; margin: 3rem; }
+          h1 { margin-bottom: 0.5rem; }
+          .tag { font-size: 0.9rem; color: #555; }
+        </style>
+      </head>
+      <body>
+        <h1>Hello from Kubernetes! 👋</h1>
+        <h2>Project 01 - Nginx web app Deployed By Sumanth Parashuram </h2>
+        <div class="tag">Served by Nginx in a Pod.</div>
+      </body>
+    </html>

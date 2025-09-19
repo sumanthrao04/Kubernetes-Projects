@@ -1,0 +1,88 @@
+
+Project 1 | 
+Run a simple website inside Kubernetes using either Nginx or Apache server. 
+ A basic web application that is served using either Nginx or Apache web server. 
+
+🔹 1. What is a Web App in this context? 
+
+A web app can be as simple as a static HTML page (index.html) 
+
+ or a more advanced app (like one written in Java, Node.js, Python). 
+
+For beginner Kubernetes projects, we usually start with a static web page. 
+
+ 
+
+🔹 2. Why Nginx or Apache? 
+
+Both Nginx and Apache HTTP Server are very popular web servers. 
+
+They serve the web app (static files like HTML, CSS, JS or proxy to backend apps). 
+
+Nginx: 
+
+Lightweight, very fast, handles many users efficiently. 
+
+Commonly used as a reverse proxy + load balancer. 
+
+Apache: 
+
+Older, very flexible, supports lots of modules (e.g., PHP). 
+
+Easier for traditional setups 
+
+
+
+1) Create the web page (ConfigMap)
+We’ll store our index.html inside a ConfigMap and mount it into the Nginx container’s web root.
+
+What happens:
+The index.html text becomes a key in the ConfigMap.
+Later we’ll mount it into /usr/share/nginx/html/index.html inside the pod.
+
+Apply it:
+
+kubectl apply -f cm-hello-web.yaml
+
+2) Create the Deployment (runs Nginx pods)
+
+What happens:
+
+A Deployment ensures a pod with Nginx runs.
+
+The ConfigMap content is mounted into the container so Nginx serves your page.
+
+Apply it:
+
+kubectl apply -f deploy-hello-web.yaml
+
+Check:
+
+kubectl get pods -l app=hello-web
+kubectl logs deploy/hello-web-deploy
+
+3) Expose it via a Service (ClusterIP → NodePort for local access)
+
+What happens:
+
+The Service finds pods labeled app=hello-web and forwards traffic to their port 80.
+
+With NodePort, your machine exposes http://<nodeIP>:30080.
+Apply it:
+
+kubectl apply -f svc-hello-web.yaml
+
+Get the URL:
+
+Minikube:
+
+minikube service hello-web-svc --url
+
+
+(If you set nodePort: 30080, you can also open http://$(minikube ip):30080)
+
+Docker Desktop Kubernetes (macOS/Windows):
+Open: http://localhost:30080
+
+You should see “Hello from Kubernetes!
+
